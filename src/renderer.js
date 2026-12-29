@@ -463,6 +463,50 @@
         ctx.lineTo(p2.x, p2.y);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        // Subtle directional chevron at segment midpoint so route flow is unmistakable
+        if (!seg.exited) {
+          const mx = (p1.x + p2.x) * 0.5;
+          const my = (p1.y + p2.y) * 0.5;
+          const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+          const sz = 4.5 + (seg.power > 1 ? 1 : 0);
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(ang);
+          ctx.fillStyle = info.soft;
+          ctx.globalAlpha = 0.85 * alphaMult;
+          ctx.beginPath();
+          ctx.moveTo(sz, 0);
+          ctx.lineTo(-sz * 0.6, -sz * 0.65);
+          ctx.lineTo(-sz * 0.6, sz * 0.65);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Highlight prism & mirror redirection junctions so it's easy to see how each prism affects the route
+      if (trace.events) {
+        for (const ev of trace.events) {
+          if (ev.type === 'prism' || ev.type === 'mirror' || ev.type === 'splitter') {
+            const ep = this.tileToScreen(ev.x, ev.y);
+            const info = MP.PITCH_INFO[ev.pitch];
+            ctx.save();
+            ctx.globalAlpha = 0.9 * alphaMult;
+            ctx.strokeStyle = info.color;
+            ctx.lineWidth = ev.type === 'prism' ? 2.8 : 2;
+            ctx.beginPath();
+            ctx.arc(ep.x, ep.y, this.board.tile * 0.28, 0, Math.PI * 2);
+            ctx.stroke();
+            if (ev.type === 'prism') {
+              ctx.fillStyle = info.soft;
+              ctx.beginPath();
+              ctx.arc(ep.x, ep.y, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
       }
 
       ctx.restore();
