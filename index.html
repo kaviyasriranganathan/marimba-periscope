@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marimba Periscope</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Marimba Periscope amphitheater canvas"></canvas>
+
+    <!-- Title Overlay -->
+    <div id="title-overlay" class="overlay visible">
+      <div class="title-card">
+        <div class="title-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="52" height="52">
+            <defs>
+              <linearGradient id="emblemGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFE08A" />
+                <stop offset="100%" stop-color="#C98A2E" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="rgba(46,29,18,0.65)" stroke="url(#emblemGold)" stroke-width="2.5" />
+            <path d="M14 38 L32 22 L50 38" fill="none" stroke="#62D5C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="32,14 41,28 23,28" fill="rgba(255,224,138,0.3)" stroke="#FFE08A" stroke-width="2" stroke-linejoin="round" />
+            <rect x="18" y="40" width="28" height="5" rx="2.5" fill="url(#emblemGold)" />
+            <rect x="22" y="47" width="20" height="4" rx="2" fill="#D4744A" />
+            <circle cx="32" cy="23" r="3" fill="#FFF7DC" />
+          </svg>
+        </div>
+        <h1 class="game-title">Marimba Periscope</h1>
+        <p class="game-subtitle">Guide the mallet-pitch beam through prism stalks inside sunlit percussion amphitheaters.</p>
+
+        <div class="stage-select-row" id="title-stages" aria-label="Choose amphitheater">
+          <button class="stage-pill active" data-stage="0">
+            <span class="stage-num">I</span>
+            <span class="stage-name">Terrace of Dawn</span>
+            <span class="stage-stars" id="stars-0">☆☆☆</span>
+          </button>
+          <button class="stage-pill" data-stage="1">
+            <span class="stage-num">II</span>
+            <span class="stage-name">Rosewood Bowl</span>
+            <span class="stage-stars" id="stars-1">☆☆☆</span>
+          </button>
+          <button class="stage-pill" data-stage="2">
+            <span class="stage-num">III</span>
+            <span class="stage-name">Starlit Shell</span>
+            <span class="stage-stars" id="stars-2">☆☆☆</span>
+          </button>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-play" class="btn-primary">
+            <span class="btn-icon">▶</span>
+            Enter Amphitheater
+          </button>
+        </div>
+
+        <div class="title-hints">
+          <span><strong>Click</strong> stalk to rotate</span>
+          <span>•</span>
+          <span><strong>1–5</strong> place stalks</span>
+          <span>•</span>
+          <span><strong>Space</strong> strike mallet</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game Top HUD -->
+    <header id="hud-top" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-pill stage-badge">
+          <button id="btn-home" class="icon-btn" title="Amphitheater Menu" aria-label="Menu">☰</button>
+          <div class="stage-meta">
+            <span id="hud-stage-name" class="stage-title-sm">Terrace of Dawn</span>
+            <span id="hud-measure" class="measure-label">Measure 1 / 14</span>
+          </div>
+        </div>
+
+        <div class="resource-strip" aria-label="Resources">
+          <div class="res-pill res-tone" title="Tone — Earned from Marimba Chimes. Builds Pitch Prisms, Splitters & Amplifiers.">
+            <span class="res-dot tone-dot">♪</span>
+            <span class="res-val" id="res-tone">0</span>
+            <span class="res-lbl">Tone</span>
+            <span class="res-delta" id="delta-tone"></span>
+          </div>
+          <div class="res-pill res-sap" title="Sap — Harvested from Reed Growers using Low (Amber) beams. Builds Mirrors & Splitters.">
+            <span class="res-dot sap-dot">🌿</span>
+            <span class="res-val" id="res-sap">0</span>
+            <span class="res-lbl">Sap</span>
+            <span class="res-delta" id="delta-sap"></span>
+          </div>
+          <div class="res-pill res-harmony" title="Harmony — Grows from Clarity Crystals and multi-pitch Chords.">
+            <span class="res-dot harmony-dot">✦</span>
+            <span class="res-val" id="res-harmony">0%</span>
+            <span class="res-lbl">Harmony</span>
+            <span class="res-delta" id="delta-harmony"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center" id="requests-bar" aria-label="Amphitheater Goals">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-chord-badge" class="chord-badge hidden" title="Active chord combo on preview beam">CHORD</button>
+        <button id="btn-auto" class="icon-btn pill-btn" title="Toggle Auto-Pulse rhythm (A)">
+          <span class="auto-dot"></span> Auto
+        </button>
+        <button id="btn-audio" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-restart" class="icon-btn" title="Reset Amphitheater (Ctrl+R)" aria-label="Reset">↺</button>
+      </div>
+    </header>
+
+    <!-- Hover Tooltip (floating) -->
+    <div id="tile-tooltip" class="tooltip hidden" role="tooltip"></div>
+
+    <!-- Subtle Contextual Banner Toast -->
+    <div id="toast-banner" class="toast hidden"></div>
+
+    <!-- In-Game Bottom Toolbar -->
+    <footer id="hud-bottom" class="hud hidden">
+      <div class="dock-container">
+        <!-- Periscope Emitter Pitch Dial -->
+        <div class="pitch-control" aria-label="Periscope Base Pitch">
+          <span class="dock-section-lbl">Periscope</span>
+          <div class="pitch-buttons">
+            <button class="pitch-btn active" data-pitch="0" title="Low Pitch (C4) — Waters Reed Growers for Sap">
+              <span class="pitch-swatch low"></span>LOW
+            </button>
+            <button class="pitch-btn" data-pitch="1" title="Mid Pitch (E4) — Rings Marimba Chimes for Tone">
+              <span class="pitch-swatch mid"></span>MID
+            </button>
+            <button class="pitch-btn" data-pitch="2" title="High Pitch (A4) — Charges Clarity Crystals for Harmony">
+              <span class="pitch-swatch high"></span>HIGH
+            </button>
+          </div>
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <!-- Stalk Tools -->
+        <div class="tool-buttons" role="toolbar" aria-label="Prism Stalk Tools">
+          <button class="tool-btn active" data-tool="select" title="Click stalks to rotate (1) • Right-click reverses • Shift+Click moves">
+            <kbd>1</kbd>
+            <span class="tool-icon">⟳</span>
+            <span class="tool-name">Turn</span>
+            <span class="tool-cost">Free</span>
+          </button>
+          <button class="tool-btn" data-tool="mirror" title="Mirror Stalk — Deflects mallet beam 90° (2)">
+            <kbd>2</kbd>
+            <span class="tool-icon mirror-ic">╱</span>
+            <span class="tool-name">Mirror</span>
+            <span class="tool-cost"><i class="c-sap">2🌿</i></span>
+          </button>
+          <button class="tool-btn" data-tool="prism" title="Pitch Prism — Deflects beam AND shifts pitch up: Low→Mid→High→Low (3)">
+            <kbd>3</kbd>
+            <span class="tool-icon prism-ic">△</span>
+            <span class="tool-name">Pitch</span>
+            <span class="tool-cost"><i class="c-tone">3♪</i></span>
+          </button>
+          <button class="tool-btn" data-tool="splitter" title="Splitter Stalk — Splits incoming beam into 2 perpendicular beams (4)">
+            <kbd>4</kbd>
+            <span class="tool-icon split-ic">┳</span>
+            <span class="tool-name">Split</span>
+            <span class="tool-cost"><i class="c-sap">2🌿</i> <i class="c-tone">2♪</i></span>
+          </button>
+          <button class="tool-btn" data-tool="amp" title="Amplifier Arch — Boosts beam passing through to 2× output! (5)">
+            <kbd>5</kbd>
+            <span class="tool-icon amp-ic">◈</span>
+            <span class="tool-name">Amp</span>
+            <span class="tool-cost"><i class="c-sap">2🌿</i> <i class="c-tone">4♪</i></span>
+          </button>
+          <button class="tool-btn" data-tool="reclaim" title="Prune placed stalk for 100% refund (6 or Right-Click empty tool)">
+            <kbd>6</kbd>
+            <span class="tool-icon reclaim-ic">✕</span>
+            <span class="tool-name">Prune</span>
+            <span class="tool-cost">100%</span>
+          </button>
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <!-- Primary Strike Action -->
+        <button id="btn-strike" class="strike-btn" title="Fire Mallet-Pitch Beam (Space)">
+          <span class="strike-mallet">◎</span>
+          <span class="strike-text">
+            <strong>STRIKE</strong>
+            <small>Space</small>
+          </span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Victory / Defeat / All-Clear Modal -->
+    <div id="result-overlay" class="overlay hidden">
+      <div class="result-card">
+        <div id="result-stars" class="result-stars" aria-hidden="true">★ ★ ★</div>
+        <h2 id="result-title" class="result-title">Standing Ovation!</h2>
+        <p id="result-subtitle" class="result-subtitle">The amphitheater rings with warm harmony.</p>
+
+        <div class="result-stats" id="result-stats">
+          <div class="stat-box">
+            <span class="stat-val" id="stat-measures">8 / 14</span>
+            <span class="stat-lbl">Measures</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="stat-harmony">100%</span>
+            <span class="stat-lbl">Harmony</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="stat-chords">3</span>
+            <span class="stat-lbl">Chords</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-result-replay" class="btn-secondary">↺ Replay</button>
+          <button id="btn-result-endless" class="btn-secondary hidden">∞ Encore</button>
+          <button id="btn-result-next" class="btn-primary">Next Amphitheater ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Classic Scripts (works cleanly via file:// AND http://) -->
+  <script src="src/audio.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/beam.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
