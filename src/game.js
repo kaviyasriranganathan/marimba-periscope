@@ -211,8 +211,15 @@
         MP.Audio.unlock();
         MP.Audio.playClick(580);
         if (this.mode === 'victory' && !this.level.isEndless && this.level.id < MP.LEVELS.length - 1) {
-          this.selectedStageIdx = this.level.id + 1;
-          this.startStage(this.selectedStageIdx);
+          const nextIdx = this.level.id + 1;
+          this.selectedStageIdx = nextIdx;
+          this.showToast(`Transitioning to ${MP.LEVELS[nextIdx].shortTitle}…`);
+          setTimeout(() => this.startStage(nextIdx), 650);
+        } else if (this.mode === 'victory' && !this.level.isEndless && this.level.id >= MP.LEVELS.length - 1) {
+          // Both stages complete -> start a new run from Stage 1
+          this.selectedStageIdx = 0;
+          this.startStage(0);
+          this.showToast('New run started — Chamber I!');
         } else if (this.level.isEndless && this.mode === 'victory') {
           this.startEndless(this.endlessRound + 1);
         } else {
@@ -783,7 +790,7 @@
       this.player.vx = ps.x;
       this.player.vy = ps.y;
       if (this.lives <= 0) {
-        this.mode = 'defeat';
+        this._handleDefeat();
         this.showToast(`${reason}! Out of lives — chamber failed.`);
       } else {
         this.showToast(`${reason}! -1 Life (${this.lives} left).`);
