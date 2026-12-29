@@ -140,6 +140,9 @@
       if (typeof state.lives === 'number') {
         this._drawLivesHUD(ctx, state.lives, state.maxLives || 3);
       }
+      if (state.level) {
+        this._drawStageHUD(ctx, state);
+      }
       this._drawBeamPreview(ctx, state.trace, time, state.strikeActive);
       this._drawNodes(ctx, level, theme, state, time);
       this._drawEmitters(ctx, level, state, time);
@@ -1529,6 +1532,47 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    _drawStageHUD(ctx, state) {
+      const level = state.level;
+      const title = level.shortTitle || level.title || 'Chamber';
+      const goal = (level.goals && level.goals[0]) ? level.goals[0].label : 'Reach Exit';
+      const secs = Math.floor(state.stageTime || 0);
+      const mins = Math.floor(secs / 60);
+      const timeStr = `${mins}:${String(secs % 60).padStart(2, '0')}`;
+      const moves = state.moveCount || 0;
+      const safeBeam = !!(state.trace && state.trace.segments && state.trace.segments.length > 0);
+
+      const x = this.board.x + 92;
+      const y = this.board.y - 30;
+      const w = Math.min(this.board.w - 100, 480);
+      if (w < 180) return;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(24, 14, 10, 0.84)';
+      ctx.strokeStyle = 'rgba(217, 164, 65, 0.65)';
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, x, y, w, 22, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '600 10.5px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffe2a8';
+      ctx.fillText(`${title}  ·  ${goal}`, x + 10, y + 11.5);
+
+      const statsText = `TIME ${timeStr}   MOVES ${moves}   BEAM `;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#f2e6d0';
+      const beamLabelW = safeBeam ? 24 : 28;
+      ctx.fillText(statsText, x + w - 10 - beamLabelW, y + 11.5);
+
+      ctx.fillStyle = safeBeam ? '#5ce6a0' : '#ff8c75';
+      ctx.font = 'bold 10.5px system-ui, sans-serif';
+      ctx.fillText(safeBeam ? 'ON' : 'OFF', x + w - 10, y + 11.5);
       ctx.restore();
     }
 

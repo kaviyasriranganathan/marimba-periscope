@@ -425,6 +425,8 @@
       this.exitReached = false;
       this.maxLives = 3;
       this.lives = this.maxLives;
+      this.moveCount = 0;
+      this.stageTime = 0;
       const ps = this.level.playerStart || { x: 0, y: 5 };
       this.player = { x: ps.x, y: ps.y, vx: ps.x, vy: ps.y };
       for (const n of this.nodes) {
@@ -675,6 +677,7 @@
       }
       this.player.x = nx;
       this.player.y = ny;
+      this.moveCount = (this.moveCount || 0) + 1;
       if (node && node.type === 'unstable' && node.crumbleState === 'solid') {
         node.crumbleState = 'shaking';
         node.crumbleTimer = 2.0;
@@ -1112,6 +1115,7 @@
       if (this.mode === 'playing') {
         this.player.vx += (this.player.x - this.player.vx) * Math.min(1, dt * 16);
         this.player.vy += (this.player.y - this.player.vy) * Math.min(1, dt * 16);
+        this.stageTime = (this.stageTime || 0) + dt;
         this._updateSentries(dt);
         this._updateUnstableTiles(dt);
         this._updateDampeners(dt);
