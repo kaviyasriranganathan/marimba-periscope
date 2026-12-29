@@ -644,6 +644,8 @@
           this._drawHazardNode(ctx, tile, time);
         } else if (node.type === 'unstable') {
           this._drawUnstableNode(ctx, tile, time, node);
+        } else if (node.type === 'dampener') {
+          this._drawDampenerNode(ctx, tile, time, node);
         }
 
         ctx.restore();
@@ -866,6 +868,63 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('WALL', 0, s * 0.25 + 6);
+    }
+
+    _drawDampenerNode(ctx, tile, time, node) {
+      const r = tile * 0.34;
+      const active = !!node.dampenerActive;
+      const pulse = 0.5 + 0.5 * Math.sin(time * (active ? 8 : 3));
+
+      ctx.save();
+      if (active) {
+        // Sound-absorbing active field
+        ctx.fillStyle = `rgba(116, 78, 196, ${0.42 + pulse * 0.2})`;
+        ctx.strokeStyle = `rgba(196, 168, 255, ${0.78 + pulse * 0.22})`;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * (0.95 + pulse * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner concentric baffle rings
+        ctx.strokeStyle = 'rgba(230, 218, 255, 0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.38, 0);
+        ctx.lineTo(r * 0.38, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(34, 18, 66, 0.9)';
+        roundRect(ctx, -18, r * 0.48, 36, 13, 5);
+        ctx.fill();
+        ctx.fillStyle = '#e5d4ff';
+        ctx.font = 'bold 8px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('DAMP', 0, r * 0.48 + 6.5);
+      } else {
+        // Inactive open ring (beam passes through)
+        ctx.strokeStyle = `rgba(170, 150, 220, ${0.35 + pulse * 0.2})`;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(28, 20, 44, 0.72)';
+        roundRect(ctx, -18, r * 0.48, 36, 13, 5);
+        ctx.fill();
+        ctx.fillStyle = '#bfaee0';
+        ctx.font = 'bold 8px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('OPEN', 0, r * 0.48 + 6.5);
+      }
+      ctx.restore();
     }
 
     _drawUnstableNode(ctx, tile, time, node) {

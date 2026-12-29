@@ -429,6 +429,9 @@
         if (n.type === 'unstable') {
           n.crumbleState = 'solid';
           n.crumbleTimer = 0;
+        } else if (n.type === 'dampener') {
+          n.dampenerTimer = n.phase || 0;
+          n.dampenerActive = false;
         }
       }
       this.selectedPrism = null;
@@ -694,6 +697,23 @@
       if (this.level.exit && nx === this.level.exit.x && ny === this.level.exit.y) {
         this.exitReached = true;
         this._handleVictory();
+      }
+    }
+
+    _updateDampeners(dt) {
+      let changed = false;
+      for (const n of this.nodes) {
+        if (n.type !== 'dampener') continue;
+        const period = n.period || 3.4;
+        n.dampenerTimer = ((n.dampenerTimer || 0) + dt) % period;
+        const active = n.dampenerTimer < period * 0.5;
+        if (active !== n.dampenerActive) {
+          n.dampenerActive = active;
+          changed = true;
+        }
+      }
+      if (changed && typeof this.recomputeTrace === 'function') {
+        this.recomputeTrace();
       }
     }
 
@@ -1096,6 +1116,7 @@
         this.player.vy += (this.player.y - this.player.vy) * Math.min(1, dt * 16);
         this._updateSentries(dt);
         this._updateUnstableTiles(dt);
+        this._updateDampeners(dt);
       }
 
       // Subtle visual-only mallet pulse on the live title screen backdrop

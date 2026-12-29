@@ -207,6 +207,8 @@
         { x: 5, y: 2, type: 'unstable' },
         { x: 6, y: 4, type: 'unstable' },
         { x: 9, y: 2, type: 'unstable' },
+        { x: 3, y: 0, type: 'dampener', phase: 0, period: 3.4 },
+        { x: 5, y: 3, type: 'dampener', phase: 1.7, period: 3.4 },
       ],
       stalks: [
         { x: 1, y: 2, type: 'prism', rot: 0, fixed: false },

@@ -138,6 +138,10 @@
           events.push({ type: 'pillar', x: nx, y: ny, time: segEndTime, pitch: ray.pitch, power: ray.power });
           continue; // beam stops at stone pillar
         }
+        if (node.type === 'dampener' && node.dampenerActive) {
+          events.push({ type: 'dampener', x: nx, y: ny, time: segEndTime, pitch: ray.pitch, power: ray.power });
+          continue; // beam intercepted by active acoustic dampener
+        }
 
         const yld = computeNodeYield(node, ray.pitch, ray.power);
         pitchesOnNodes.add(ray.pitch);
