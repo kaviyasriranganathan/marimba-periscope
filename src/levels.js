@@ -126,7 +126,7 @@
       goals: [
         { id: 'exit', kind: 'exit', label: 'Reach Exit', target: 1, icon: '⚑' },
       ],
-      tip: 'Chamber I: Watch the patrolling sentries, use pillars for cover, and reach the Exit (⚑)!',
+      tip: 'Click a prism to rotate the beam, follow the green safe corridor, and time your movement past the sentry to reach the Exit (⚑)!',
     },
     {
       id: 1,
