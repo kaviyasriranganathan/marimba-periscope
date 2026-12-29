@@ -36,6 +36,7 @@
       this.progress = loadProgress();
 
       this.selectedStageIdx = 0;
+      this.selectedPrism = null;
       this.endlessRound = 0;
       this.mode = 'title'; // 'title' | 'playing' | 'victory' | 'defeat'
 
@@ -257,11 +258,24 @@
       });
 
       this.canvas.addEventListener('click', (e) => {
-        if (this.mode !== 'playing' || this.strikeActive) return;
+        if (this.mode !== 'playing') return;
         MP.Audio.unlock();
         const rect = this.canvas.getBoundingClientRect();
         const tile = this.renderer.screenToTile(e.clientX - rect.left, e.clientY - rect.top);
         if (!tile) return;
+
+        const existingStalk = this.getStalkAt(tile.x, tile.y);
+        if (existingStalk && existingStalk.type === 'prism' && this.activeTool !== 'reclaim' && !e.shiftKey) {
+          this.selectedPrism = existingStalk;
+          if (!this.strikeActive) {
+            this.rotateStalk(existingStalk, 1);
+          } else {
+            MP.Audio.playClick(660);
+          }
+          return;
+        }
+
+        if (this.strikeActive) return;
 
         // Clicking an emitter cycles its pitch (super intuitive for multi-emitter Stage 3!)
         const emIdx = this.level.emitters.findIndex((em) => em.x === tile.x && em.y === tile.y);
@@ -272,7 +286,6 @@
           return;
         }
 
-        const existingStalk = this.getStalkAt(tile.x, tile.y);
         if (this.activeTool === 'reclaim' || (e.shiftKey && existingStalk)) {
           if (existingStalk) this.pruneStalk(existingStalk);
           return;
@@ -404,6 +417,7 @@
       this.exitReached = false;
       const ps = this.level.playerStart || { x: 0, y: 5 };
       this.player = { x: ps.x, y: ps.y, vx: ps.x, vy: ps.y };
+      this.selectedPrism = null;
       this.sentries = (this.level.sentries || []).map((s) => ({
         waypoints: s.waypoints,
         wpIdx: 1 % s.waypoints.length,
@@ -518,6 +532,9 @@
       this.sap += refund.sap || 0;
       this.tone += refund.tone || 0;
       this.stalks.splice(idx, 1);
+      if (this.selectedPrism === stalk) {
+        this.selectedPrism = null;
+      }
 
       const pos = this.renderer.tileToScreen(stalk.x, stalk.y);
       this._spawnBurst(pos.x, pos.y, '#a7e89e', 8);
