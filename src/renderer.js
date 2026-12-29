@@ -770,6 +770,16 @@
       ctx.beginPath();
       ctx.arc(0, -s * 0.18, s * 0.45, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Clear WALL label
+      ctx.fillStyle = 'rgba(28, 16, 10, 0.78)';
+      roundRect(ctx, -16, s * 0.25, 32, 12, 5);
+      ctx.fill();
+      ctx.fillStyle = '#efe2c8';
+      ctx.font = 'bold 8px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('WALL', 0, s * 0.25 + 6);
     }
 
     _drawHazardNode(ctx, tile, time) {
@@ -797,6 +807,16 @@
           ctx.fill();
         }
       }
+
+      // Clear TRAP label
+      ctx.fillStyle = 'rgba(42, 12, 10, 0.9)';
+      roundRect(ctx, -16, s * 0.45, 32, 12, 5);
+      ctx.fill();
+      ctx.fillStyle = '#ffb4a2';
+      ctx.font = 'bold 8px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TRAP', 0, s * 0.45 + 6);
     }
 
     _drawEmitters(ctx, level, state, time) {
@@ -1223,6 +1243,16 @@
           ctx.fillText('♪?', 0, -r - 6);
         }
 
+        // Clear SENTRY label
+        ctx.fillStyle = 'rgba(30, 12, 10, 0.85)';
+        roundRect(ctx, -20, r + 3, 40, 12, 5);
+        ctx.fill();
+        ctx.fillStyle = isDistracted ? '#a8d1ff' : '#ffb085';
+        ctx.font = 'bold 8px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SENTRY', 0, r + 9);
+
         ctx.restore();
       }
     }
@@ -1266,6 +1296,16 @@
       ctx.beginPath();
       ctx.arc(0, -1, r * 0.42, 0, Math.PI * 2);
       ctx.fill();
+
+      // Clear YOU label
+      ctx.fillStyle = 'rgba(18, 42, 38, 0.9)';
+      roundRect(ctx, -14, r + 3, 28, 12, 5);
+      ctx.fill();
+      ctx.fillStyle = '#a8f5e5';
+      ctx.font = 'bold 8px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('YOU', 0, r + 9);
 
       ctx.restore();
     }
