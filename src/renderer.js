@@ -873,11 +873,6 @@
       const state = node.crumbleState || 'solid';
 
       ctx.save();
-      if (state === 'shaking') {
-        const j = 2.4 * Math.sin(time * 42);
-        ctx.translate(j, Math.cos(time * 38) * 1.4);
-      }
-
       if (state === 'crumbled') {
         // Dark broken pit
         ctx.fillStyle = '#1b110d';
@@ -910,40 +905,94 @@
       }
 
       const isShaking = state === 'shaking';
-      const frac = isShaking ? Math.max(0, node.crumbleTimer / 2.0) : 1;
+      const frac = isShaking ? Math.max(0, Math.min(1, node.crumbleTimer / 2.0)) : 1;
+      const urgency = isShaking ? 1 - frac : 0; // 0 = just stepped, 1 = about to crumble
+
+      if (isShaking) {
+        const amp = 1.2 + urgency * 3.0;
+        const speed = 28 + urgency * 36;
+        ctx.translate(amp * Math.sin(time * speed), amp * 0.6 * Math.cos(time * (speed * 0.9)));
+      }
+
+      // Stage-based palette: solid -> amber -> orange -> urgent crimson
+      let fillCol = '#9c7d5e';
+      let strokeCol = '#d8b684';
+      let ringCol = '#ffd36e';
+      if (isShaking) {
+        if (frac > 0.5) {
+          fillCol = '#b57b30';
+          strokeCol = '#ffd36e';
+          ringCol = '#ffe599';
+        } else if (frac > 0.25) {
+          fillCol = '#b84f1f';
+          strokeCol = '#ff9843';
+          ringCol = '#ffbe7b';
+        } else {
+          fillCol = '#8a1f18';
+          strokeCol = '#ff4b3a';
+          ringCol = '#ff7b6b';
+        }
+      }
+
+      // Outer warning halo as deadline gets close
+      if (isShaking) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * (10 + urgency * 18));
+        ctx.strokeStyle = frac <= 0.25
+          ? `rgba(255, 75, 58, ${0.45 + pulse * 0.5})`
+          : `rgba(255, 190, 100, ${0.25 + pulse * 0.35})`;
+        ctx.lineWidth = frac <= 0.25 ? 4 : 2.5;
+        roundRect(ctx, -s - 3, -s - 3, (s + 3) * 2, (s + 3) * 2, 9);
+        ctx.stroke();
+      }
 
       // Cracked stone slab
-      ctx.fillStyle = isShaking ? '#7a3d24' : '#9c7d5e';
-      ctx.strokeStyle = isShaking ? '#ff7b47' : '#d8b684';
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = strokeCol;
       ctx.lineWidth = isShaking ? 2.6 : 1.8;
       roundRect(ctx, -s, -s, s * 2, s * 2, 7);
       ctx.fill();
       ctx.stroke();
 
-      // Crack lines
-      ctx.strokeStyle = isShaking ? '#ffd2a8' : '#4a3221';
-      ctx.lineWidth = 1.6;
+      // Crack lines widen as deadline approaches
+      ctx.strokeStyle = isShaking ? (frac <= 0.25 ? '#ffe0db' : '#ffd2a8') : '#4a3221';
+      ctx.lineWidth = 1.4 + urgency * 1.6;
       ctx.beginPath();
       ctx.moveTo(-s * 0.65, -s * 0.45);
       ctx.lineTo(-s * 0.1, -s * 0.05);
       ctx.lineTo(s * 0.5, -s * 0.3);
       ctx.moveTo(-s * 0.1, -s * 0.05);
       ctx.lineTo(s * 0.18, s * 0.48);
+      if (isShaking && frac <= 0.55) {
+        ctx.moveTo(-s * 0.55, s * 0.35);
+        ctx.lineTo(-s * 0.1, -s * 0.05);
+        ctx.moveTo(s * 0.12, -s * 0.52);
+        ctx.lineTo(s * 0.55, s * 0.22);
+      }
       ctx.stroke();
 
       if (isShaking) {
-        // Countdown ring
-        ctx.strokeStyle = '#ffbe7b';
-        ctx.lineWidth = 3;
+        // Track background + depleting countdown arc
+        ctx.strokeStyle = 'rgba(20, 10, 8, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.56, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = ringCol;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.arc(0, 0, s * 0.56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
         ctx.stroke();
 
-        ctx.fillStyle = '#fff3e6';
-        ctx.font = 'bold 12px system-ui, sans-serif';
+        // High-contrast countdown pill
+        ctx.fillStyle = 'rgba(22, 10, 8, 0.88)';
+        roundRect(ctx, -18, s * 0.38, 36, 15, 6);
+        ctx.fill();
+        ctx.fillStyle = frac <= 0.25 ? '#ff9d92' : '#fff3e6';
+        ctx.font = 'bold 10px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(node.crumbleTimer.toFixed(1), 0, 1);
+        ctx.fillText(`${node.crumbleTimer.toFixed(1)}s`, 0, s * 0.38 + 7.5);
       } else {
         ctx.fillStyle = 'rgba(42, 24, 14, 0.85)';
         roundRect(ctx, -18, s * 0.45, 36, 12, 5);
