@@ -322,16 +322,16 @@
           e.preventDefault();
           MP.Audio.unlock();
           this.triggerStrike();
-        } else if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+        } else if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
           e.preventDefault();
           this.movePlayer(0, -1);
-        } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
           e.preventDefault();
           this.movePlayer(0, 1);
-        } else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+        } else if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
           e.preventDefault();
           this.movePlayer(-1, 0);
-        } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
           e.preventDefault();
           this.movePlayer(1, 0);
         } else if (e.key === '1') this.setTool('select');
@@ -340,7 +340,6 @@
         else if (e.key === '4') this.setTool('splitter');
         else if (e.key === '5') this.setTool('amp');
         else if (e.key === '6') this.setTool('reclaim');
-        else if (e.key === 'a' || e.key === 'A') this.elBtnAuto.click();
         else if (e.key === 'm' || e.key === 'M') this.elBtnAudio.click();
         else if (e.key === 'q' || e.key === 'Q') {
           if (this.selectedPrism && this.stalks.includes(this.selectedPrism)) {
