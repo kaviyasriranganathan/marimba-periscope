@@ -425,6 +425,12 @@
       this.exitReached = false;
       const ps = this.level.playerStart || { x: 0, y: 5 };
       this.player = { x: ps.x, y: ps.y, vx: ps.x, vy: ps.y };
+      for (const n of this.nodes) {
+        if (n.type === 'unstable') {
+          n.crumbleState = 'solid';
+          n.crumbleTimer = 0;
+        }
+      }
       this.selectedPrism = null;
       this.sentries = (this.level.sentries || []).map((s) => ({
         waypoints: s.waypoints,
@@ -664,13 +670,49 @@
         this.showToast('Acoustic Hazard! Returning to chamber entrance.');
         return;
       }
+      if (node && node.type === 'unstable' && node.crumbleState === 'crumbled') {
+        MP.Audio.playNope();
+        const ps = this.level.playerStart || { x: 0, y: 5 };
+        this.player.x = ps.x;
+        this.player.y = ps.y;
+        this.player.vx = ps.x;
+        this.player.vy = ps.y;
+        this.showToast('Crumbled tile! Returning to chamber entrance.');
+        return;
+      }
       this.player.x = nx;
       this.player.y = ny;
-      MP.Audio.playClick(420);
+      if (node && node.type === 'unstable' && node.crumbleState === 'solid') {
+        node.crumbleState = 'shaking';
+        node.crumbleTimer = 2.0;
+        MP.Audio.playClick(260);
+        this.showToast('Unstable tile! Move within 2s!');
+      } else {
+        MP.Audio.playClick(420);
+      }
 
       if (this.level.exit && nx === this.level.exit.x && ny === this.level.exit.y) {
         this.exitReached = true;
         this._handleVictory();
+      }
+    }
+
+    _updateUnstableTiles(dt) {
+      for (const n of this.nodes) {
+        if (n.type !== 'unstable' || n.crumbleState !== 'shaking') continue;
+        n.crumbleTimer = Math.max(0, n.crumbleTimer - dt);
+        if (n.crumbleTimer <= 0) {
+          n.crumbleState = 'crumbled';
+          if (this.player.x === n.x && this.player.y === n.y) {
+            MP.Audio.playNope();
+            const ps = this.level.playerStart || { x: 0, y: 5 };
+            this.player.x = ps.x;
+            this.player.y = ps.y;
+            this.player.vx = ps.x;
+            this.player.vy = ps.y;
+            this.showToast('Tile crumbled beneath you! Returning to chamber entrance.');
+          }
+        }
       }
     }
 
@@ -1053,6 +1095,7 @@
         this.player.vx += (this.player.x - this.player.vx) * Math.min(1, dt * 16);
         this.player.vy += (this.player.y - this.player.vy) * Math.min(1, dt * 16);
         this._updateSentries(dt);
+        this._updateUnstableTiles(dt);
       }
 
       // Subtle visual-only mallet pulse on the live title screen backdrop

@@ -642,6 +642,8 @@
           this._drawPillarNode(ctx, tile, theme);
         } else if (node.type === 'hazard') {
           this._drawHazardNode(ctx, tile, time);
+        } else if (node.type === 'unstable') {
+          this._drawUnstableNode(ctx, tile, time, node);
         }
 
         ctx.restore();
@@ -864,6 +866,96 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('WALL', 0, s * 0.25 + 6);
+    }
+
+    _drawUnstableNode(ctx, tile, time, node) {
+      const s = tile * 0.36;
+      const state = node.crumbleState || 'solid';
+
+      ctx.save();
+      if (state === 'shaking') {
+        const j = 2.4 * Math.sin(time * 42);
+        ctx.translate(j, Math.cos(time * 38) * 1.4);
+      }
+
+      if (state === 'crumbled') {
+        // Dark broken pit
+        ctx.fillStyle = '#1b110d';
+        ctx.strokeStyle = '#6b4735';
+        ctx.lineWidth = 2;
+        roundRect(ctx, -s, -s, s * 2, s * 2, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Jagged rim cracks
+        ctx.fillStyle = '#4a3023';
+        ctx.beginPath();
+        ctx.moveTo(-s, -s * 0.3);
+        ctx.lineTo(-s * 0.55, -s * 0.15);
+        ctx.lineTo(-s * 0.75, s * 0.3);
+        ctx.lineTo(-s, s * 0.45);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(20, 12, 9, 0.9)';
+        roundRect(ctx, -14, s * 0.45, 28, 12, 5);
+        ctx.fill();
+        ctx.fillStyle = '#c89e82';
+        ctx.font = 'bold 8px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('PIT', 0, s * 0.45 + 6);
+        ctx.restore();
+        return;
+      }
+
+      const isShaking = state === 'shaking';
+      const frac = isShaking ? Math.max(0, node.crumbleTimer / 2.0) : 1;
+
+      // Cracked stone slab
+      ctx.fillStyle = isShaking ? '#7a3d24' : '#9c7d5e';
+      ctx.strokeStyle = isShaking ? '#ff7b47' : '#d8b684';
+      ctx.lineWidth = isShaking ? 2.6 : 1.8;
+      roundRect(ctx, -s, -s, s * 2, s * 2, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crack lines
+      ctx.strokeStyle = isShaking ? '#ffd2a8' : '#4a3221';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.65, -s * 0.45);
+      ctx.lineTo(-s * 0.1, -s * 0.05);
+      ctx.lineTo(s * 0.5, -s * 0.3);
+      ctx.moveTo(-s * 0.1, -s * 0.05);
+      ctx.lineTo(s * 0.18, s * 0.48);
+      ctx.stroke();
+
+      if (isShaking) {
+        // Countdown ring
+        ctx.strokeStyle = '#ffbe7b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff3e6';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(node.crumbleTimer.toFixed(1), 0, 1);
+      } else {
+        ctx.fillStyle = 'rgba(42, 24, 14, 0.85)';
+        roundRect(ctx, -18, s * 0.45, 36, 12, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffe0a8';
+        ctx.font = 'bold 8px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CRACK', 0, s * 0.45 + 6);
+      }
+
+      ctx.restore();
     }
 
     _drawHazardNode(ctx, tile, time) {

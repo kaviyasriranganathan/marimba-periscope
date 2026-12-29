@@ -202,6 +202,11 @@
         { x: 6, y: 3, type: 'hazard' },
         { x: 7, y: 2, type: 'hazard' },
         { x: 8, y: 3, type: 'hazard' },
+        { x: 1, y: 4, type: 'unstable' },
+        { x: 3, y: 2, type: 'unstable' },
+        { x: 5, y: 2, type: 'unstable' },
+        { x: 6, y: 4, type: 'unstable' },
+        { x: 9, y: 2, type: 'unstable' },
       ],
       stalks: [
         { x: 1, y: 2, type: 'prism', rot: 0, fixed: false },
