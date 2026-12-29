@@ -423,6 +423,8 @@
       this.hasRotatedAny = false;
       this.hasStruckOnce = false;
       this.exitReached = false;
+      this.maxLives = 3;
+      this.lives = this.maxLives;
       const ps = this.level.playerStart || { x: 0, y: 5 };
       this.player = { x: ps.x, y: ps.y, vx: ps.x, vy: ps.y };
       for (const n of this.nodes) {
@@ -664,23 +666,11 @@
         return;
       }
       if (node && node.type === 'hazard') {
-        MP.Audio.playNope();
-        const ps = this.level.playerStart || { x: 0, y: 5 };
-        this.player.x = ps.x;
-        this.player.y = ps.y;
-        this.player.vx = ps.x;
-        this.player.vy = ps.y;
-        this.showToast('Acoustic Hazard! Returning to chamber entrance.');
+        this._loseLife('Acoustic Hazard');
         return;
       }
       if (node && node.type === 'unstable' && node.crumbleState === 'crumbled') {
-        MP.Audio.playNope();
-        const ps = this.level.playerStart || { x: 0, y: 5 };
-        this.player.x = ps.x;
-        this.player.y = ps.y;
-        this.player.vx = ps.x;
-        this.player.vy = ps.y;
-        this.showToast('Crumbled tile! Returning to chamber entrance.');
+        this._loseLife('Crumbled tile');
         return;
       }
       this.player.x = nx;
@@ -724,13 +714,7 @@
         if (n.crumbleTimer <= 0) {
           n.crumbleState = 'crumbled';
           if (this.player.x === n.x && this.player.y === n.y) {
-            MP.Audio.playNope();
-            const ps = this.level.playerStart || { x: 0, y: 5 };
-            this.player.x = ps.x;
-            this.player.y = ps.y;
-            this.player.vx = ps.x;
-            this.player.vy = ps.y;
-            this.showToast('Tile crumbled beneath you! Returning to chamber entrance.');
+            this._loseLife('Tile crumbled beneath you');
           }
         }
       }
@@ -755,10 +739,14 @@
           s.y += (dy / dist) * step;
         }
 
-        // Check if player is inside sentry's vision cone
+        // Direct collision or vision cone check
         const pdx = this.player.x - s.x;
         const pdy = this.player.y - s.y;
         const pDist = Math.hypot(pdx, pdy);
+        if (pDist < 0.55) {
+          this._loseLife('Hit by a sentry');
+          break;
+        }
         if (pDist <= s.visionRange) {
           let angDiff = Math.atan2(pdy, pdx) - s.angle;
           while (angDiff > Math.PI) angDiff -= Math.PI * 2;
@@ -783,14 +771,24 @@
       return false;
     }
 
-    _onPlayerSpotted() {
+    _loseLife(reason) {
       MP.Audio.playNope();
+      this.lives = Math.max(0, (this.lives ?? 3) - 1);
       const ps = this.level.playerStart || { x: 0, y: 5 };
       this.player.x = ps.x;
       this.player.y = ps.y;
       this.player.vx = ps.x;
       this.player.vy = ps.y;
-      this.showToast('Spotted by a sentry! Returning to chamber entrance.');
+      if (this.lives <= 0) {
+        this.mode = 'defeat';
+        this.showToast(`${reason}! Out of lives — chamber failed.`);
+      } else {
+        this.showToast(`${reason}! -1 Life (${this.lives} left).`);
+      }
+    }
+
+    _onPlayerSpotted() {
+      this._loseLife('Spotted by a sentry');
     }
 
     _handleVictory() {

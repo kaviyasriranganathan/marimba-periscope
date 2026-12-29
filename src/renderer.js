@@ -137,6 +137,9 @@
       this._drawStage(ctx, level, theme, state, time);
       this._drawExitGate(ctx, level, time);
       this._drawSentryCones(ctx, state.sentries, time);
+      if (typeof state.lives === 'number') {
+        this._drawLivesHUD(ctx, state.lives, state.maxLives || 3);
+      }
       this._drawBeamPreview(ctx, state.trace, time, state.strikeActive);
       this._drawNodes(ctx, level, theme, state, time);
       this._drawEmitters(ctx, level, state, time);
@@ -1470,6 +1473,34 @@
       const tile = this.board.tile;
 
       ctx.save();
+      // Draw readable patrol routes first
+      for (const s of sentries) {
+        const wps = s.waypoints;
+        if (!wps || wps.length < 2) continue;
+        ctx.strokeStyle = 'rgba(255, 130, 96, 0.34)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        wps.forEach((wp, i) => {
+          const wx = this.board.x + (wp.x + 0.5) * tile;
+          const wy = this.board.y + (wp.y + 0.5) * tile;
+          if (i === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        });
+        if (wps.length > 2) ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(255, 150, 118, 0.5)';
+        for (const wp of wps) {
+          const wx = this.board.x + (wp.x + 0.5) * tile;
+          const wy = this.board.y + (wp.y + 0.5) * tile;
+          ctx.beginPath();
+          ctx.arc(wx, wy, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
       for (const s of sentries) {
         const px = this.board.x + (s.x + 0.5) * tile;
         const py = this.board.y + (s.y + 0.5) * tile;
@@ -1497,6 +1528,28 @@
         ctx.strokeStyle = isDistracted ? 'rgba(140, 195, 255, 0.4)' : 'rgba(255, 118, 92, 0.48)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    _drawLivesHUD(ctx, lives, maxLives) {
+      const x = this.board.x + 8;
+      const y = this.board.y - 30;
+      const w = 22 + maxLives * 18;
+      ctx.save();
+      ctx.fillStyle = 'rgba(24, 14, 10, 0.82)';
+      ctx.strokeStyle = 'rgba(217, 164, 65, 0.7)';
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, x, y, w, 22, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < maxLives; i++) {
+        ctx.fillStyle = i < lives ? '#ff5c5c' : 'rgba(255, 255, 255, 0.22)';
+        ctx.fillText('♥', x + 18 + i * 18, y + 11.5);
       }
       ctx.restore();
     }
