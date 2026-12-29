@@ -436,7 +436,7 @@
       this.stageTime = 0;
       const ps = this.level.playerStart || { x: 0, y: 5 };
       this.player = { x: ps.x, y: ps.y, vx: ps.x, vy: ps.y };
-      for (const n of this.nodes) {
+      for (const n of (this.level.nodes || [])) {
         if (n.type === 'unstable') {
           n.crumbleState = 'solid';
           n.crumbleTimer = 0;
@@ -702,7 +702,7 @@
 
     _updateDampeners(dt) {
       let changed = false;
-      for (const n of this.nodes) {
+      for (const n of (this.level.nodes || [])) {
         if (n.type !== 'dampener') continue;
         const period = n.period || 3.4;
         n.dampenerTimer = ((n.dampenerTimer || 0) + dt) % period;
@@ -718,7 +718,7 @@
     }
 
     _updateUnstableTiles(dt) {
-      for (const n of this.nodes) {
+      for (const n of (this.level.nodes || [])) {
         if (n.type !== 'unstable' || n.crumbleState !== 'shaking') continue;
         n.crumbleTimer = Math.max(0, n.crumbleTimer - dt);
         if (n.crumbleTimer <= 0) {

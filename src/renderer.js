@@ -1545,7 +1545,7 @@
       const moves = state.moveCount || 0;
       const safeBeam = !!(state.trace && state.trace.segments && state.trace.segments.length > 0);
 
-      const dampeners = (state.nodes || []).filter((n) => n.type === 'dampener');
+      const dampeners = (level.nodes || []).filter((n) => n.type === 'dampener');
       const activeDamps = dampeners.filter((n) => n.dampenerActive).length;
       const hasDamps = dampeners.length > 0;
 
