@@ -31,7 +31,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--bg-deep);
+  background: linear-gradient(160deg, #4b2f22 0%, #8f5638 55%, #d9985f 100%);
   color: var(--ink-light);
   font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
 }
