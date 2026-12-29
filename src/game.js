@@ -308,7 +308,7 @@
         } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
           e.preventDefault();
           this.movePlayer(0, 1);
-        } else if (e.key === 'a' || e.key === 'ArrowLeft') {
+        } else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
           e.preventDefault();
           this.movePlayer(-1, 0);
         } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
