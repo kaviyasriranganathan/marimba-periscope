@@ -1545,34 +1545,58 @@
       const moves = state.moveCount || 0;
       const safeBeam = !!(state.trace && state.trace.segments && state.trace.segments.length > 0);
 
-      const x = this.board.x + 92;
+      const dampeners = (state.nodes || []).filter((n) => n.type === 'dampener');
+      const activeDamps = dampeners.filter((n) => n.dampenerActive).length;
+      const hasDamps = dampeners.length > 0;
+
+      const x = this.board.x + 88;
       const y = this.board.y - 30;
-      const w = Math.min(this.board.w - 100, 480);
-      if (w < 180) return;
+      const w = Math.min(this.board.w - 92, 620);
+      if (w < 220) return;
 
       ctx.save();
-      ctx.fillStyle = 'rgba(24, 14, 10, 0.84)';
-      ctx.strokeStyle = 'rgba(217, 164, 65, 0.65)';
+      ctx.fillStyle = 'rgba(20, 12, 9, 0.88)';
+      ctx.strokeStyle = 'rgba(217, 164, 65, 0.72)';
       ctx.lineWidth = 1.4;
       roundRect(ctx, x, y, w, 22, 8);
       ctx.fill();
       ctx.stroke();
 
+      // Left: Stage + Objective
       ctx.font = '600 10.5px system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffe2a8';
       ctx.fillText(`${title}  ·  ${goal}`, x + 10, y + 11.5);
 
-      const statsText = `TIME ${timeStr}   MOVES ${moves}   BEAM `;
+      // Right: Time | Moves | Safe Beam | Dampener status
+      let cursorX = x + w - 10;
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#f2e6d0';
-      const beamLabelW = safeBeam ? 24 : 28;
-      ctx.fillText(statsText, x + w - 10 - beamLabelW, y + 11.5);
 
-      ctx.fillStyle = safeBeam ? '#5ce6a0' : '#ff8c75';
+      if (hasDamps) {
+        const dampVal = activeDamps > 0 ? `${activeDamps}/${dampeners.length}` : 'OPEN';
+        ctx.font = 'bold 10.5px system-ui, sans-serif';
+        ctx.fillStyle = activeDamps > 0 ? '#c9a8ff' : '#7ae0c8';
+        ctx.fillText(dampVal, cursorX, y + 11.5);
+        cursorX -= ctx.measureText(dampVal).width + 4;
+
+        ctx.font = '600 10px system-ui, sans-serif';
+        ctx.fillStyle = '#d8cbb8';
+        ctx.fillText('DAMP ', cursorX, y + 11.5);
+        cursorX -= ctx.measureText('DAMP ').width + 10;
+      }
+
+      const beamVal = safeBeam ? 'ON' : 'OFF';
       ctx.font = 'bold 10.5px system-ui, sans-serif';
-      ctx.fillText(safeBeam ? 'ON' : 'OFF', x + w - 10, y + 11.5);
+      ctx.fillStyle = safeBeam ? '#5ce6a0' : '#ff8c75';
+      ctx.fillText(beamVal, cursorX, y + 11.5);
+      cursorX -= ctx.measureText(beamVal).width + 4;
+
+      ctx.font = '600 10px system-ui, sans-serif';
+      ctx.fillStyle = '#d8cbb8';
+      const coreStats = `TIME ${timeStr}   MOVES ${moves}   BEAM `;
+      ctx.fillText(coreStats, cursorX, y + 11.5);
+
       ctx.restore();
     }
 
