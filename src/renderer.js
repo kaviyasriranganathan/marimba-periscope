@@ -362,6 +362,7 @@
           const ty = y + gy * tile;
           const isAlt = (gx + gy) % 2 === 0;
           const isHover = state.hoverTile && state.hoverTile.x === gx && state.hoverTile.y === gy;
+          const isSafe = state.trace && state.trace.safeTiles && state.trace.safeTiles.has(`${gx},${gy}`);
           const flash = state.tileFlashes.get(`${gx},${gy}`) || 0;
 
           // Tile shadow/edge
@@ -386,6 +387,30 @@
           ctx.beginPath();
           ctx.arc(tx + tile * 0.5, ty + tile * 0.48, 2.2, 0, Math.PI * 2);
           ctx.fill();
+
+          // Safe corridor tile highlight & marker (stays visible while player moves)
+          if (isSafe) {
+            ctx.fillStyle = 'rgba(86, 224, 178, 0.22)';
+            roundRect(ctx, tx + 2, ty + 1, tile - 4, tile - 7, 8);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(110, 245, 198, 0.62)';
+            ctx.lineWidth = 1.6;
+            roundRect(ctx, tx + 3.5, ty + 2.5, tile - 7, tile - 10, 7);
+            ctx.stroke();
+
+            // Subtle diamond safe-corridor marker
+            const cx = tx + tile * 0.5;
+            const cy = ty + tile * 0.48;
+            ctx.fillStyle = 'rgba(165, 255, 222, 0.55)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 4);
+            ctx.lineTo(cx + 4, cy);
+            ctx.lineTo(cx, cy + 4);
+            ctx.lineTo(cx - 4, cy);
+            ctx.closePath();
+            ctx.fill();
+          }
 
           // Flash glow when beam strikes tile
           if (flash > 0.01) {

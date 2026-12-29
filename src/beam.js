@@ -62,6 +62,7 @@
     const segments = []; // { x1, y1, x2, y2, pitch, power, step, branchId, startTime }
     const events = []; // { type, x, y, step, time, pitch, power, node?, stalk?, yield?, matched? }
     const hitNodes = new Map(); // key -> best yield / record
+    const safeTiles = new Set(); // "x,y" tiles reached by the beam (safe corridor)
     const visitedState = new Set(); // prevent infinite mirror loops
     const pitchesOnNodes = new Set();
 
@@ -72,7 +73,8 @@
     const STEP_LIMIT = 40;
     const MAX_SEGMENTS = 120;
 
-    emitters.forEach((em, idx) => {
+        emitters.forEach((em, idx) => {
+      safeTiles.add(`${em.x},${em.y}`);
       queue.push({
         x: em.x,
         y: em.y,
@@ -114,6 +116,7 @@
       const stateKey = `${nx},${ny},${ray.dir},${ray.pitch},${ray.power}`;
       if (visitedState.has(stateKey)) continue;
       visitedState.add(stateKey);
+      safeTiles.add(key);
 
       const segEndTime = ray.time + 0.09;
       segments.push({
@@ -286,6 +289,7 @@
       segments,
       events,
       hitNodes,
+      safeTiles,
       distinctPitches,
       chordType,
       totals: { sap, tone, harmony, bellHits },
