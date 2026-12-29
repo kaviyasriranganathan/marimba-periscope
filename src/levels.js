@@ -80,15 +80,13 @@
     },
   };
 
-  // Three handcrafted percussion amphitheaters (10 columns x 6 rows)
-  // Directions: 0=East, 1=South, 2=West, 3=North
-  // Mirror/Prism rot: 0='/', 1='\'
-  // Splitter rot: 0='T (L+R)', 1='Straight+Right', 2='Straight+Left'
+  // Two handcrafted percussion chambers (10 columns x 6 rows)
+  // Complete both chambers by finding a safer route past patrolling sentries to the Exit!
   MP.LEVELS = [
     {
       id: 0,
-      title: 'Terrace of Dawn',
-      shortTitle: 'Terrace of Dawn',
+      title: 'Chamber I: Terrace of Dawn',
+      shortTitle: 'Chamber I: Dawn',
       theme: 'dawn',
       cols: 10,
       rows: 6,
@@ -96,6 +94,30 @@
       startTone: 4,
       startSap: 5,
       startHarmony: 10,
+      playerStart: { x: 0, y: 5 },
+      exit: { x: 9, y: 0 },
+      sentries: [
+        {
+          waypoints: [
+            { x: 3, y: 4 },
+            { x: 3, y: 1 },
+            { x: 6, y: 1 },
+            { x: 6, y: 4 },
+          ],
+          speed: 1.55,
+          visionRange: 2.8,
+        },
+        {
+          waypoints: [
+            { x: 7, y: 2 },
+            { x: 8, y: 2 },
+            { x: 8, y: 0 },
+            { x: 7, y: 0 },
+          ],
+          speed: 1.35,
+          visionRange: 2.4,
+        },
+      ],
       emitters: [
         { x: 0, y: 3, dir: 0, pitch: 0, fixed: false },
       ],
@@ -108,7 +130,7 @@
         { x: 6, y: 4, type: 'chime' },
         { x: 2, y: 1, type: 'crystal' },
         { x: 5, y: 2, type: 'pillar' },
-        { x: 1, y: 5, type: 'pillar' },
+        { x: 1, y: 4, type: 'pillar' },
       ],
       stalks: [
         { x: 4, y: 3, type: 'mirror', rot: 0, fixed: false },
@@ -116,16 +138,14 @@
         { x: 8, y: 1, type: 'mirror', rot: 0, fixed: false, hintPulse: true },
       ],
       goals: [
-        { id: 'harmony', kind: 'harmony', label: 'Harmony', target: 100, icon: '✦' },
-        { id: 'bell', kind: 'bellHits', label: 'Ring Bell', target: 2, icon: '🔔' },
-        { id: 'chord', kind: 'chords', label: '3-Note Chord', target: 1, icon: '♫' },
+        { id: 'exit', kind: 'exit', label: 'Reach Exit', target: 1, icon: '⚑' },
       ],
-      tip: 'Turn the crystal mirror on the right to ring the Golden Bell!',
+      tip: 'Chamber I: Watch the patrolling sentries, use pillars for cover, and reach the Exit (⚑)!',
     },
     {
       id: 1,
-      title: 'Sunken Rosewood Bowl',
-      shortTitle: 'Rosewood Bowl',
+      title: 'Chamber II: Rosewood Bowl',
+      shortTitle: 'Chamber II: Rosewood',
       theme: 'rosewood',
       cols: 10,
       rows: 6,
@@ -133,6 +153,38 @@
       startTone: 5,
       startSap: 6,
       startHarmony: 8,
+      playerStart: { x: 0, y: 5 },
+      exit: { x: 9, y: 1 },
+      sentries: [
+        {
+          waypoints: [
+            { x: 2, y: 4 },
+            { x: 2, y: 0 },
+            { x: 5, y: 0 },
+            { x: 5, y: 4 },
+          ],
+          speed: 1.7,
+          visionRange: 2.9,
+        },
+        {
+          waypoints: [
+            { x: 6, y: 1 },
+            { x: 8, y: 1 },
+            { x: 8, y: 4 },
+            { x: 6, y: 4 },
+          ],
+          speed: 1.6,
+          visionRange: 2.7,
+        },
+        {
+          waypoints: [
+            { x: 4, y: 3 },
+            { x: 7, y: 3 },
+          ],
+          speed: 1.4,
+          visionRange: 2.4,
+        },
+      ],
       emitters: [
         { x: 0, y: 2, dir: 0, pitch: 0, fixed: false },
       ],
@@ -154,53 +206,9 @@
         { x: 4, y: 4, type: 'prism', rot: 1, fixed: false },
       ],
       goals: [
-        { id: 'harmony', kind: 'harmony', label: 'Harmony', target: 100, icon: '✦' },
-        { id: 'bell', kind: 'bellHits', label: 'Pitch Bells', target: 4, icon: '🔔' },
-        { id: 'toneEarned', kind: 'toneEarned', label: 'Gather Tone', target: 18, icon: '♪' },
-        { id: 'chords', kind: 'chords', label: 'Full Chords', target: 2, icon: '♫' },
+        { id: 'exit', kind: 'exit', label: 'Reach Exit', target: 1, icon: '⚑' },
       ],
-      tip: 'Use the Splitter to feed both wings of the Rosewood Bowl at once!',
-    },
-    {
-      id: 2,
-      title: 'Starlit Canyon Shell',
-      shortTitle: 'Starlit Shell',
-      theme: 'starlit',
-      cols: 10,
-      rows: 6,
-      maxMeasures: 18,
-      startTone: 6,
-      startSap: 7,
-      startHarmony: 5,
-      emitters: [
-        { x: 0, y: 2, dir: 0, pitch: 0, fixed: false },
-        { x: 0, y: 4, dir: 0, pitch: 1, fixed: false },
-      ],
-      nodes: [
-        { x: 2, y: 2, type: 'reed' },
-        { x: 4, y: 0, type: 'chime' },
-        { x: 7, y: 0, type: 'bell', reqPitch: 2 },
-        { x: 8, y: 2, type: 'crystal' },
-        { x: 3, y: 4, type: 'chime' },
-        { x: 6, y: 4, type: 'reed' },
-        { x: 8, y: 4, type: 'bell', reqPitch: 0 },
-        { x: 6, y: 2, type: 'crystal' },
-        { x: 5, y: 1, type: 'pillar' },
-        { x: 5, y: 3, type: 'pillar' },
-        { x: 7, y: 5, type: 'bell', reqPitch: 1 },
-      ],
-      stalks: [
-        { x: 3, y: 2, type: 'splitter', rot: 1, fixed: false },
-        { x: 3, y: 0, type: 'prism', rot: 0, fixed: false },
-        { x: 5, y: 4, type: 'amp', rot: 0, fixed: false },
-      ],
-      goals: [
-        { id: 'harmony', kind: 'harmony', label: 'Harmony', target: 100, icon: '✦' },
-        { id: 'bell', kind: 'bellHits', label: 'Starlit Bells', target: 5, icon: '🔔' },
-        { id: 'sapEarned', kind: 'sapEarned', label: 'Harvest Sap', target: 16, icon: '🌿' },
-        { id: 'chords', kind: 'chords', label: 'Full Chords', target: 3, icon: '♫' },
-      ],
-      tip: 'Twin periscopes and an Amplifier Arch — craft a dazzling starlit chord!',
+      tip: 'Chamber II: Slip past 3 patrolling sentries—or strike chimes (Space) to distract them!',
     },
   ];
 

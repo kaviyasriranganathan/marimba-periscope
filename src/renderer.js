@@ -135,10 +135,14 @@
 
       this._drawBackdrop(ctx, theme, time, state.cheerEnergy);
       this._drawStage(ctx, level, theme, state, time);
+      this._drawExitGate(ctx, level, time);
+      this._drawSentryCones(ctx, state.sentries, time);
       this._drawBeamPreview(ctx, state.trace, time, state.strikeActive);
       this._drawNodes(ctx, level, theme, state, time);
       this._drawEmitters(ctx, level, state, time);
       this._drawStalks(ctx, state.stalks, state, time);
+      this._drawSentries(ctx, state.sentries, time);
+      this._drawPlayer(ctx, state.player, time);
 
       // Hover ghost stalk when placing
       if (state.mode === 'playing' && state.hoverTile && state.activeTool !== 'select' && state.activeTool !== 'reclaim') {
@@ -1074,6 +1078,166 @@
         ctx.fillStyle = pop.color;
         ctx.fillText(pop.text, pop.x, pop.y);
       }
+      ctx.restore();
+    }
+
+    _drawExitGate(ctx, level, time) {
+      if (!level.exit) return;
+      const pos = this.tileToScreen(level.exit.x, level.exit.y);
+      const r = this.board.tile * 0.38;
+      const pulse = 0.9 + 0.1 * Math.sin(time * 3.8);
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.45 * pulse);
+      glow.addColorStop(0, 'rgba(98, 232, 198, 0.55)');
+      glow.addColorStop(1, 'rgba(98, 232, 198, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.45 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1f4e45';
+      ctx.strokeStyle = '#7ef2d4';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e8fff9';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('EXIT', 0, 0.5);
+      ctx.restore();
+    }
+
+    _drawSentryCones(ctx, sentries, time) {
+      if (!sentries || !sentries.length) return;
+      const tile = this.board.tile;
+
+      ctx.save();
+      for (const s of sentries) {
+        const px = this.board.x + (s.x + 0.5) * tile;
+        const py = this.board.y + (s.y + 0.5) * tile;
+        const rangePx = s.visionRange * tile;
+        const halfAngle = 0.48; // ~55 deg total cone
+
+        const isDistracted = s.distractedTimer > 0;
+        const grad = ctx.createRadialGradient(px, py, 6, px, py, rangePx);
+        if (isDistracted) {
+          grad.addColorStop(0, 'rgba(110, 175, 255, 0.25)');
+          grad.addColorStop(1, 'rgba(110, 175, 255, 0.02)');
+        } else {
+          const pulse = 0.34 + 0.06 * Math.sin(time * 5);
+          grad.addColorStop(0, `rgba(235, 86, 62, ${pulse})`);
+          grad.addColorStop(1, 'rgba(235, 86, 62, 0.03)');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.arc(px, py, rangePx, s.angle - halfAngle, s.angle + halfAngle);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = isDistracted ? 'rgba(140, 195, 255, 0.4)' : 'rgba(255, 118, 92, 0.48)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    _drawSentries(ctx, sentries, time) {
+      if (!sentries || !sentries.length) return;
+      const tile = this.board.tile;
+      const r = tile * 0.28;
+
+      for (const s of sentries) {
+        const px = this.board.x + (s.x + 0.5) * tile;
+        const py = this.board.y + (s.y + 0.5) * tile;
+        const bob = Math.sin(time * 6 + s.x) * 1.4;
+        const isDistracted = s.distractedTimer > 0;
+
+        ctx.save();
+        ctx.translate(px, py + bob);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(20, 10, 6, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6 - bob, r * 0.95, r * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Armored warden body
+        ctx.fillStyle = isDistracted ? '#4f6d94' : '#8c3123';
+        ctx.strokeStyle = isDistracted ? '#b6d6ff' : '#ffb085';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Facing eye visor
+        const ex = Math.cos(s.angle) * r * 0.52;
+        const ey = Math.sin(s.angle) * r * 0.52;
+        ctx.fillStyle = isDistracted ? '#a8d1ff' : '#ffe38a';
+        ctx.beginPath();
+        ctx.arc(ex, ey, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isDistracted) {
+          ctx.fillStyle = '#d4e8ff';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('♪?', 0, -r - 6);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    _drawPlayer(ctx, player, time) {
+      if (!player) return;
+      const tile = this.board.tile;
+      const px = this.board.x + (player.vx + 0.5) * tile;
+      const py = this.board.y + (player.vy + 0.5) * tile;
+      const r = tile * 0.27;
+      const bob = Math.sin(time * 5.2) * 1.5;
+
+      ctx.save();
+      ctx.translate(px, py + bob);
+
+      // Soft player aura
+      const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.6);
+      aura.addColorStop(0, 'rgba(255, 228, 138, 0.42)');
+      aura.addColorStop(1, 'rgba(255, 228, 138, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Shadow
+      ctx.fillStyle = 'rgba(20, 10, 6, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 6 - bob, r * 0.9, r * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Scout cloak & brass mallet cap
+      ctx.fillStyle = '#338f82';
+      ctx.strokeStyle = '#fff3c4';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffe18e';
+      ctx.beginPath();
+      ctx.arc(0, -1, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.restore();
     }
 

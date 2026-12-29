@@ -60,6 +60,9 @@
 
       this.hasRotatedAny = false;
       this.hasStruckOnce = false;
+      this.player = { x: 0, y: 5, vx: 0, vy: 5 };
+      this.sentries = [];
+      this.exitReached = false;
       this.strikeActive = false;
       this.strikeElapsed = 0;
       if (this.elBtnStrike) this.elBtnStrike.disabled = false;
@@ -299,6 +302,18 @@
           e.preventDefault();
           MP.Audio.unlock();
           this.triggerStrike();
+        } else if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          this.movePlayer(0, -1);
+        } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          this.movePlayer(0, 1);
+        } else if (e.key === 'a' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          this.movePlayer(-1, 0);
+        } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          this.movePlayer(1, 0);
         } else if (e.key === '1') this.setTool('select');
         else if (e.key === '2') this.setTool('mirror');
         else if (e.key === '3') this.setTool('prism');
@@ -386,6 +401,19 @@
       this.completedGoals = new Set();
       this.hasRotatedAny = false;
       this.hasStruckOnce = false;
+      this.exitReached = false;
+      const ps = this.level.playerStart || { x: 0, y: 5 };
+      this.player = { x: ps.x, y: ps.y, vx: ps.x, vy: ps.y };
+      this.sentries = (this.level.sentries || []).map((s) => ({
+        waypoints: s.waypoints,
+        wpIdx: 1 % s.waypoints.length,
+        x: s.waypoints[0].x,
+        y: s.waypoints[0].y,
+        speed: s.speed || 1.5,
+        visionRange: s.visionRange || 2.6,
+        angle: 0,
+        distractedTimer: 0,
+      }));
       this.strikeActive = false;
       this.strikeElapsed = 0;
       if (this.elBtnStrike) this.elBtnStrike.disabled = false;
@@ -581,6 +609,7 @@
 
     _getGoalValue(goal) {
       switch (goal.kind) {
+        case 'exit': return this.exitReached ? 1 : 0;
         case 'harmony': return Math.floor(this.harmony);
         case 'bellHits': return this.stats.bellHits;
         case 'chords': return this.stats.chords;
@@ -588,6 +617,83 @@
         case 'sapEarned': return this.stats.sapEarned;
         default: return 0;
       }
+    }
+
+    movePlayer(dx, dy) {
+      if (this.mode !== 'playing') return;
+      const nx = this.player.x + dx;
+      const ny = this.player.y + dy;
+      if (nx < 0 || ny < 0 || nx >= this.level.cols || ny >= this.level.rows) return;
+      const node = this.getNodeAt(nx, ny);
+      if (node && node.type === 'pillar') {
+        MP.Audio.playNope();
+        return;
+      }
+      this.player.x = nx;
+      this.player.y = ny;
+      MP.Audio.playClick(420);
+
+      if (this.level.exit && nx === this.level.exit.x && ny === this.level.exit.y) {
+        this.exitReached = true;
+        this._handleVictory();
+      }
+    }
+
+    _updateSentries(dt) {
+      for (const s of this.sentries) {
+        if (s.distractedTimer > 0) {
+          s.distractedTimer = Math.max(0, s.distractedTimer - dt);
+          continue;
+        }
+        const target = s.waypoints[s.wpIdx];
+        const dx = target.x - s.x;
+        const dy = target.y - s.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.05) {
+          s.wpIdx = (s.wpIdx + 1) % s.waypoints.length;
+        } else {
+          s.angle = Math.atan2(dy, dx);
+          const step = Math.min(dist, s.speed * dt);
+          s.x += (dx / dist) * step;
+          s.y += (dy / dist) * step;
+        }
+
+        // Check if player is inside sentry's vision cone
+        const pdx = this.player.x - s.x;
+        const pdy = this.player.y - s.y;
+        const pDist = Math.hypot(pdx, pdy);
+        if (pDist <= s.visionRange) {
+          let angDiff = Math.atan2(pdy, pdx) - s.angle;
+          while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+          while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+          if (Math.abs(angDiff) <= 0.48 && !this._isLineBlockedByPillar(s.x, s.y, this.player.x, this.player.y)) {
+            this._onPlayerSpotted();
+            break;
+          }
+        }
+      }
+    }
+
+    _isLineBlockedByPillar(x1, y1, x2, y2) {
+      const steps = 6;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const gx = Math.round(x1 + (x2 - x1) * t);
+        const gy = Math.round(y1 + (y2 - y1) * t);
+        const node = this.getNodeAt(gx, gy);
+        if (node && node.type === 'pillar') return true;
+      }
+      return false;
+    }
+
+    _onPlayerSpotted() {
+      MP.Audio.playNope();
+      const ps = this.level.playerStart || { x: 0, y: 5 };
+      this.player.x = ps.x;
+      this.player.y = ps.y;
+      this.player.vx = ps.x;
+      this.player.vy = ps.y;
+      this.showToast('Spotted by a sentry! Returning to chamber entrance.');
     }
 
     _handleVictory() {
@@ -858,6 +964,14 @@
           this._spawnBurst(pos.x, pos.y, info.soft, ev.matched ? 7 : 4, ev.matched ? '♪' : null);
           MP.Audio.playMarimba(ev.pitch, ev.power, ev.node.x + ev.node.y);
 
+          if (ev.node.type === 'chime' || ev.node.type === 'bell') {
+            for (const s of this.sentries) {
+              if (Math.hypot(s.x - ev.x, s.y - ev.y) <= 3.8) {
+                s.distractedTimer = 3.5;
+              }
+            }
+          }
+
           const y = ev.yield;
           const parts = [];
           if (y.sap > 0) parts.push(`+${y.sap} Sap`);
@@ -895,6 +1009,13 @@
       const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
       this.lastFrameTime = now;
       this.elapsedTime += dt;
+
+      // Update player visual interpolation & patrolling sentries
+      if (this.mode === 'playing') {
+        this.player.vx += (this.player.x - this.player.vx) * Math.min(1, dt * 16);
+        this.player.vy += (this.player.y - this.player.vy) * Math.min(1, dt * 16);
+        this._updateSentries(dt);
+      }
 
       // Subtle visual-only mallet pulse on the live title screen backdrop
       if (this.mode === 'title' && !this.strikeActive && this.trace && this.trace.segments.length) {
