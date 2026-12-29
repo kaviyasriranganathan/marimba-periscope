@@ -131,6 +131,8 @@
         { x: 2, y: 1, type: 'crystal' },
         { x: 5, y: 2, type: 'pillar' },
         { x: 1, y: 4, type: 'pillar' },
+        { x: 2, y: 5, type: 'hazard' },
+        { x: 7, y: 3, type: 'hazard' },
       ],
       stalks: [
         { x: 4, y: 3, type: 'mirror', rot: 0, fixed: false },
@@ -199,6 +201,9 @@
         { x: 3, y: 4, type: 'pillar' },
         { x: 6, y: 2, type: 'pillar' },
         { x: 8, y: 5, type: 'crystal' },
+        { x: 1, y: 3, type: 'hazard' },
+        { x: 4, y: 5, type: 'hazard' },
+        { x: 7, y: 2, type: 'hazard' },
       ],
       stalks: [
         { x: 4, y: 2, type: 'splitter', rot: 0, fixed: false },

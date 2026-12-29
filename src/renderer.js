@@ -556,6 +556,8 @@
           this._drawBellNode(ctx, tile, time, node, !!hitInfo);
         } else if (node.type === 'pillar') {
           this._drawPillarNode(ctx, tile, theme);
+        } else if (node.type === 'hazard') {
+          this._drawHazardNode(ctx, tile, time);
         }
 
         ctx.restore();
@@ -768,6 +770,33 @@
       ctx.beginPath();
       ctx.arc(0, -s * 0.18, s * 0.45, 0, Math.PI * 2);
       ctx.stroke();
+    }
+
+    _drawHazardNode(ctx, tile, time) {
+      const s = tile * 0.34;
+      const pulse = 0.65 + 0.35 * Math.sin(time * 4.2);
+
+      // Dark recessed trap grate
+      ctx.fillStyle = '#3b1512';
+      ctx.strokeStyle = `rgba(242, 92, 68, ${pulse})`;
+      ctx.lineWidth = 2.2;
+      roundRect(ctx, -s, -s, s * 2, s * 2, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Acoustic spikes
+      ctx.fillStyle = '#e85d44';
+      const offsets = [-s * 0.45, 0, s * 0.45];
+      for (const ox of offsets) {
+        for (const oy of offsets) {
+          ctx.beginPath();
+          ctx.moveTo(ox, oy - 4.5);
+          ctx.lineTo(ox + 4, oy + 3.5);
+          ctx.lineTo(ox - 4, oy + 3.5);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
     }
 
     _drawEmitters(ctx, level, state, time) {

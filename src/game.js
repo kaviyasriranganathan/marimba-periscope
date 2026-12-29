@@ -629,6 +629,16 @@
         MP.Audio.playNope();
         return;
       }
+      if (node && node.type === 'hazard') {
+        MP.Audio.playNope();
+        const ps = this.level.playerStart || { x: 0, y: 5 };
+        this.player.x = ps.x;
+        this.player.y = ps.y;
+        this.player.vx = ps.x;
+        this.player.vy = ps.y;
+        this.showToast('Acoustic Hazard! Returning to chamber entrance.');
+        return;
+      }
       this.player.x = nx;
       this.player.y = ny;
       MP.Audio.playClick(420);
@@ -882,7 +892,10 @@
           desc = `Match pitch for +2 Tone, +1 Sap, +8% Harmony & Bell Goal!`;
         } else if (node.type === 'pillar') {
           title = 'Acoustic Pillar';
-          desc = 'Solid carved limestone column — blocks beams.';
+          desc = 'Solid carved limestone column — blocks beams & sentry sight.';
+        } else if (node.type === 'hazard') {
+          title = 'Acoustic Hazard';
+          desc = 'Spiked echo trap — avoid stepping on this tile!';
         }
       }
 
