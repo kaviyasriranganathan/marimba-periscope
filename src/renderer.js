@@ -1550,7 +1550,7 @@
       const hasDamps = dampeners.length > 0;
 
       const x = this.board.x + 88;
-      const y = this.board.y - 30;
+      const y = Math.max(8, this.board.y - 30);
       const w = Math.min(this.board.w - 92, 620);
       if (w < 220) return;
 
@@ -1602,7 +1602,7 @@
 
     _drawLivesHUD(ctx, lives, maxLives) {
       const x = this.board.x + 8;
-      const y = this.board.y - 30;
+      const y = Math.max(8, this.board.y - 30);
       const w = 22 + maxLives * 18;
       ctx.save();
       ctx.fillStyle = 'rgba(24, 14, 10, 0.82)';
