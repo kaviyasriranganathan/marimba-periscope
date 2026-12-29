@@ -336,11 +336,19 @@
         else if (e.key === 'a' || e.key === 'A') this.elBtnAuto.click();
         else if (e.key === 'm' || e.key === 'M') this.elBtnAudio.click();
         else if (e.key === 'q' || e.key === 'Q') {
-          const prev = (this.level.emitters[this.activeEmitterIdx].pitch + 2) % 3;
-          this.setEmitterPitch(this.activeEmitterIdx, prev);
+          if (this.selectedPrism && this.stalks.includes(this.selectedPrism)) {
+            this.rotateStalk(this.selectedPrism, -1);
+          } else {
+            const prev = (this.level.emitters[this.activeEmitterIdx].pitch + 2) % 3;
+            this.setEmitterPitch(this.activeEmitterIdx, prev);
+          }
         } else if (e.key === 'e' || e.key === 'E') {
-          const next = (this.level.emitters[this.activeEmitterIdx].pitch + 1) % 3;
-          this.setEmitterPitch(this.activeEmitterIdx, next);
+          if (this.selectedPrism && this.stalks.includes(this.selectedPrism)) {
+            this.rotateStalk(this.selectedPrism, 1);
+          } else {
+            const next = (this.level.emitters[this.activeEmitterIdx].pitch + 1) % 3;
+            this.setEmitterPitch(this.activeEmitterIdx, next);
+          }
         }
       });
     }

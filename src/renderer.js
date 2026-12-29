@@ -1026,16 +1026,19 @@
         ctx.globalAlpha = 1;
         ctx.restore();
 
-        // Tiny "+♪" pitch badge
+        // Tiny orientation & pitch badge ("╱" or "╲")
         ctx.fillStyle = '#201410';
         ctx.beginPath();
-        ctx.arc(r * 0.56, -r * 0.56, 8, 0, Math.PI * 2);
+        ctx.arc(r * 0.56, -r * 0.56, 9, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#7cf7ff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
         ctx.fillStyle = '#bfe0ff';
-        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.font = 'bold 10px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('▲', r * 0.56, -r * 0.56);
+        ctx.fillText((rot & 1) === 0 ? '╱' : '╲', r * 0.56, -r * 0.56);
       } else if (type === 'splitter') {
         const sr = rot % 3;
         // Visualize crystal arms clearly!
