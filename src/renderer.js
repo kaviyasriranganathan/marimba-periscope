@@ -610,21 +610,6 @@
         ctx.translate(pos.x, pos.y);
         ctx.scale(scale, scale);
 
-        // Visible highlight for the currently selected prism stalk
-        if (s.type === 'prism' && state.selectedPrism === s) {
-          const pulse = (Math.sin(time * 5) + 1) / 2;
-          ctx.fillStyle = `rgba(124, 247, 255, ${0.14 + pulse * 0.08})`;
-          ctx.beginPath();
-          ctx.arc(0, 0, tile * 0.42, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = `rgba(124, 247, 255, ${0.75 + pulse * 0.25})`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, tile * (0.4 + pulse * 0.05), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
         // Active preview halo if beam currently strikes this node
         if (hitInfo && node.type !== 'pillar') {
           const haloCol = hitInfo.matched ? 'rgba(255, 226, 124, 0.55)' : 'rgba(255, 255, 255, 0.25)';
